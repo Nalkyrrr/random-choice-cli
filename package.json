@@ -1,0 +1,11 @@
+{
+  "name": "random-choice-cli",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Pick an option or shuffle a list from your terminal.",
+  "type": "module",
+  "author": "Nalkyrrr",
+  "license": "MIT",
+  "engines": { "node": ">=22" },
+  "scripts": { "test": "node --test" }
+}
