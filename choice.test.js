@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { choose, shuffle, run } from './choice.js';
+import { choose, shuffle, run, seededRandom } from './choice.js';
 
 test('picks the first and last options without changing the input', () => {
   const options = ['tea', 'coffee', 'water'];
@@ -30,6 +30,15 @@ test('accepts dash-prefixed values after the separator', () => {
   assert.throws(() => run(['--typo']), /Unknown flag/);
   assert.throws(() => run(['--shuffle']), /at least one/);
   assert.match(run(['--help']), /Usage:/);
+});
+
+test('seeded choices and shuffles are reproducible and validate seeds', () => {
+  assert.equal(run(['--seed', 'demo', 'a', 'b', 'c']), run(['--seed', 'demo', 'a', 'b', 'c']));
+  assert.equal(run(['--shuffle', '--seed', 'demo', 'a', 'b', 'c']), run(['--seed', 'demo', '--shuffle', 'a', 'b', 'c']));
+  assert.notDeepEqual(shuffle(['a', 'b', 'c', 'd'], seededRandom('one')), shuffle(['a', 'b', 'c', 'd'], seededRandom('two')));
+  assert.throws(() => run(['--seed']), /requires/);
+  assert.throws(() => run(['--seed', '', 'a']), /requires/);
+  assert.throws(() => run(['--seed', 'x', '--seed', 'y', 'a']), /only be used once/);
 });
 
 test('CLI reports failures with a nonzero exit status', () => {
